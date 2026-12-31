@@ -16,6 +16,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from . import scales
 from .content import CHECKLIST, DIA, EXAMPLE, HINTS
 from .documents import DOCUMENTS
+from .example_documents import DOCUMENTS as EXAMPLE_DOCUMENTS, META
 from .schema import SHEETS
 
 HEAD, FIRST, LAST = 3, 4, 303  # header row, first and last prepared row
@@ -58,7 +59,7 @@ def title(ws, text, note):
 
 def scales_sheet(book):
     ws = book.create_sheet("Scales")
-    title(ws, "Scales", "Default ratings for the TARA. The checker uses the same values, so change both together.")
+    title(ws, "Scales", "Default ratings for the TARA. You may change the numbers. The workbook and the checker both use this sheet.")
     row, places = 4, {}
 
     def block(name, head, rows):
@@ -212,7 +213,8 @@ def shade(cell, colour):
     cell._tc.get_or_add_tcPr().append(tag)
 
 
-def document(path, name, sections):
+def document(path, name, sections, record=None):
+    """Write a Word file: a blank template, or a completed example if record is given."""
     doc = Document()
     page = doc.sections[0]
     page.page_width, page.page_height = Mm(210), Mm(297)
@@ -250,10 +252,10 @@ def document(path, name, sections):
         doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
     doc.add_paragraph(name, style="Title")
-    doc.add_paragraph("[Project name], [item or element], [customer]")
-    table(["Document ID", "Version", "Author", "Reviewed by", "Approved by"], [["[ID]", "0.1 draft", "[name]", "[name, date]", "[name, date]"]])
+    doc.add_paragraph(META if record else "[Project name], [item or element], [customer]")
+    table(["Document ID", "Version", "Author", "Reviewed by", "Approved by"], [record or ["[ID]", "0.1 draft", "[name]", "[name, date]", "[name, date]"]])
     note = doc.add_paragraph()
-    note.add_run("Replace text in [square brackets]. Delete the guidance in italics before release.").italic = True
+    note.add_run("Example only. All names, numbers and results are invented. The open gaps are deliberate." if record else "Replace text in [square brackets]. Delete the guidance in italics before release.").italic = True
     for number, (heading, guidance, body) in enumerate(sections, 1):
         doc.add_heading(f"{number}. {heading}", 1)
         if guidance:
@@ -276,6 +278,8 @@ def build(folder):
     workbook(folder / "example-door-ecu.xlsx", example=True)
     for filename, (name, sections) in DOCUMENTS.items():
         document(folder / filename, name, sections)
+    for filename, (name, record, sections) in EXAMPLE_DOCUMENTS.items():
+        document(folder / filename, name, sections, record)
 
 
 if __name__ == "__main__":

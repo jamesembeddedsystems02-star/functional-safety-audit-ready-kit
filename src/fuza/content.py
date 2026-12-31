@@ -80,7 +80,7 @@ EXAMPLE = {
     ],
     "Requirements": [
         ["FSR-01", "FSR", "The door ECU shall close the window only on a valid request.", "SG-01", "C", "", "", "Door ECU", "Approved"],
-        ["FSR-02", "FSR", "The door ECU shall reverse the window within 100 ms of detecting an obstacle.", "SG-02", "A", "", "", "Door ECU", "Approved"],
+        ["FSR-02", "FSR", "The door ECU shall reverse the window before the closing force on an obstacle reaches 100 N.", "SG-02", "A", "", "", "Door ECU", "Approved"],
         ["TSR-01", "TSR", "The software shall accept a close request only with valid E2E protection.", "FSR-01", "B", "C", "DFA-003", "Application software", "Approved"],
         ["TSR-02", "TSR", "The hardware shall block the motor driver unless the independent enable line is active.", "FSR-01", "A", "C", "DFA-003", "Motor driver", "Approved"],
         ["SSR-01", "SSR", "The request monitor shall reject a message with a wrong CRC or counter.", "TSR-01", "QM", "", "", "Request monitor", "Draft"],

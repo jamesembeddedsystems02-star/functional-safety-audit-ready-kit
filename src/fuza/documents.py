@@ -85,4 +85,45 @@ DOCUMENTS = {
             "Vulnerability information is monitored from [sources] every [interval] by [name]. Relevant events are triaged within [time]. Incidents are reported to the customer within [time agreed in the DIA].",
             "Cybersecurity support ends on [date or condition]. The customer is told [period] in advance."]),
     ]),
+    "cybersecurity-case.docx": ("Cybersecurity case", [
+        ("Claim", "One sentence that the rest of the document has to prove.", [
+            "The cybersecurity risks of [item or component], version [baseline], are treated to the level agreed with [customer], when it is used under the conditions in section 2."]),
+        ("Scope and assumptions", "List what the vehicle or customer must provide.", [
+            (["ID", "Assumption", "Owner", "Confirmed"], [["CA-01", "[The gateway blocks diagnostic requests while driving]", "[customer]", "[date, reference]"]])]),
+        ("Argument for each cybersecurity goal", "Repeat this block for each goal in the TARA.", [
+            "Cybersecurity goal [CSG-01]: [text]. It treats threat [TH-01], initial risk [value].",
+            "The attack path is [path]. It is blocked by [control], implemented by [requirement IDs]. The control is effective because [test or analysis result]. The remaining risk is [value], accepted because [reason].",
+            (["Evidence", "Document", "Version", "Result"], [
+                ["TARA", "[document ID]", "[version]", "[open risks: 0]"], ["Functional tests", "[report ID]", "[version]", "[result]"],
+                ["Fuzz and penetration tests", "[report ID]", "[version]", "[findings and closure]"], ["Vulnerability scan", "[report ID]", "[version]", "[result]"]])]),
+        ("Claims for retained or shared risk", "Each claim needs an owner who monitors it after release.", [
+            (["Claim ID", "Threat", "Claim", "Monitored by"], [["[ID]", "[threat ID]", "[why the risk is acceptable]", "[name]"]])]),
+        ("Requirements after development", "Controls that production and operations must keep in place.", [
+            (["Topic", "Requirement", "Handed over to"], [["Keys", "[how keys are created and installed]", "[production, date]"],
+                ["Debug access", "[locked before shipping, how it is verified]", "[production, date]"], ["Updates", "[how a fix reaches vehicles]", "[customer, date]"]])]),
+        ("Open points", "", [(["ID", "Open point", "Risk", "Decision", "Due"], [["[ID]", "[description]", "[value]", "[accepted by, reason]", "[date]"]])]),
+        ("Conclusion", "", ["Based on the argument above, [name, role] [recommends / recommends with conditions / does not recommend] release for post-development. Conditions: [list]."]),
+    ]),
+    "dependent-failure-analysis.docx": ("Dependent failure analysis", [
+        ("Purpose", "Needed for ASIL decomposition, for mixed ASILs on one ECU, and for safety mechanisms that must not fail with the function they monitor.", [
+            "This analysis shows whether [element A] and [element B] are sufficiently independent for [decomposition of requirement ID / freedom from interference / effectiveness of mechanism]."]),
+        ("Elements", "", [(["Element", "ASIL", "Function", "Implemented in"], [["[A]", "[ASIL]", "[function]", "[hardware or software part]"], ["[B]", "[ASIL]", "[function]", "[hardware or software part]"]])]),
+        ("Common causes and cascading failures", "Go through every row. Write why a row does not apply. Do not leave it empty.", [
+            (["Coupling factor", "Possible dependent failure", "Measure", "Evidence"], [
+                ["Shared power supply", "[over-voltage damages both]", "[separate monitoring]", "[ID]"], ["Shared clock", "[drift is not seen by either]", "[external watchdog]", "[ID]"],
+                ["Shared memory", "[A overwrites data of B]", "[MPU partitions]", "[ID]"], ["Shared processor time", "[A blocks B]", "[timing protection]", "[ID]"],
+                ["Shared communication", "[same corrupted message]", "[E2E protection]", "[ID]"], ["Same design or code", "[same systematic fault]", "[diverse design]", "[ID]"],
+                ["Same tools or team", "[same tool error in both]", "[tool confidence, independent review]", "[ID]"], ["Environment", "[heat, water or EMC affects both]", "[physical separation]", "[ID]"]])]),
+        ("Conclusion", "", ["[Element A] and [element B] [are / are not] sufficiently independent for the purpose in section 1. Open measures: [list, owner, date]."]),
+    ]),
+    "tool-confidence.docx": ("Software tool confidence", [
+        ("Scope", "Cover every tool whose error could introduce or hide a fault: compiler, code generator, static analysis, test and requirements tools. Include fuza if its report is used as evidence.", [
+            "This document evaluates the software tools used for [item or element] up to ASIL [level]."]),
+        ("Tool list", "", [(["Tool", "Version", "Use case", "Configuration"], [["[compiler]", "[version]", "[generate object code]", "[options, document ID]"], ["fuza", "[version]", "[find traceability gaps]", "[workbook ID]"]])]),
+        ("Classification", "TI1: a tool error cannot introduce or hide a fault. TI2: it can. TD1 to TD3: high, medium or low confidence that the error is found. TI1 or TD1 gives TCL1, TI2 with TD2 gives TCL2, TI2 with TD3 gives TCL3.", [
+            (["Tool", "Possible error", "TI", "TD and reason", "TCL"], [["[compiler]", "[wrong object code]", "[TI2]", "[TD, reason]", "[TCL]"], ["fuza", "[gap is not reported]", "[TI2]", "[TD, manual sample check]", "[TCL]"]])]),
+        ("Qualification", "Only for tools rated TCL2 or TCL3. Choose the method for your ASIL from ISO 26262-8.", [
+            (["Tool", "Method", "Evidence", "Restrictions"], [["[tool]", "[confidence from use / process evaluation / validation / developed to a safety standard]", "[document ID]", "[allowed options and versions]"]])]),
+        ("Conclusion", "", ["The listed tools are suitable for use up to ASIL [level] within the restrictions above. A new version or new use case needs a new evaluation."]),
+    ]),
 }

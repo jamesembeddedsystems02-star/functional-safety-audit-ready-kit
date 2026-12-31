@@ -1,3 +1,5 @@
+import json
+import re
 from pathlib import Path
 
 import pytest
@@ -104,3 +106,43 @@ def test_missing_sheet_is_a_clear_error(kit, tmp_path):
     book.save(tmp_path / "x.xlsx")
     with pytest.raises(KitError, match="TARA"):
         read(tmp_path / "x.xlsx")
+
+
+def scale_cell(ws, text, occurrence=1):
+    hits = [c for r in ws.iter_rows(max_col=1) for c in r if c.value == text]
+    return hits[occurrence - 1]
+
+
+def test_workbook_scales_match_the_defaults(kit):
+    assert read(kit / "fuza-kit.xlsx")["Scales"] == scales.DEFAULT
+
+
+def test_customer_scales_change_the_result(kit, tmp_path):
+    """TH-03 needs a treatment at risk 3, but not when the customer table says 1."""
+    book = load_workbook(kit / "example-door-ecu.xlsx")
+    ws = book["Scales"]
+    ws.cell(scale_cell(ws, "Moderate", 3).row, 5).value = 1
+    book.save(tmp_path / "x.xlsx")
+    assert ("risk-without-treatment", "TH-03") not in {(f.rule, f.item) for f in check(read(tmp_path / "x.xlsx"))}
+
+
+def test_damaged_scales_are_a_clear_error(kit, tmp_path):
+    book = load_workbook(kit / "fuza-kit.xlsx")
+    scale_cell(book["Scales"], "Expert").offset(0, 1).value = "six"
+    book.save(tmp_path / "x.xlsx")
+    with pytest.raises(KitError, match="Scales"):
+        read(tmp_path / "x.xlsx")
+
+
+def test_json_output(kit, tmp_path):
+    main([str(kit / "example-door-ecu.xlsx"), "--json", str(tmp_path / "f.json")])
+    first = json.loads((tmp_path / "f.json").read_text(encoding="utf-8"))[0]
+    assert set(first) == {"severity", "rule", "sheet", "row", "item", "message"}
+
+
+def test_every_rule_is_documented():
+    root = Path(__file__).parents[1]
+    code = (root / "src/fuza/checks.py").read_text(encoding="utf-8")
+    page = (root / "docs/RULES.md").read_text(encoding="utf-8")
+    used = set(re.findall(r'add\("(?:error|warning)", "([a-z-]+)"', code))
+    assert used and used == set(re.findall(r"^\| `([a-z-]+)`", page, re.M))

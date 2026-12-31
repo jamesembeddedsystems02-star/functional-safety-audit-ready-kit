@@ -2,10 +2,11 @@
 
 An open source starter kit for ISO 26262 (functional safety) and ISO/SAE 21434 (cybersecurity) projects, made for small automotive suppliers.
 
-It has three parts:
+It has four parts:
 
 - **A project workbook** (Excel) for HARA, requirements, tests, TARA, the development interface agreement (DIA) and a 42-question audit checklist
-- **Word templates** for the safety plan, safety case and cybersecurity plan
+- **Six Word templates**: safety plan, safety case, cybersecurity plan, cybersecurity case, dependent failure analysis and tool confidence
+- **A worked example**: a fictional door ECU with a completed workbook, safety plan, safety case and dependent failure analysis
 - **A checker** (Python) that reads the workbook and lists the gaps an assessor would find
 
 ## Try it
@@ -35,7 +36,7 @@ ERROR   TARA!6 TH-03: risk 3 has no treatment decision [risk-without-treatment]
 2. Fill in the Word templates in `kit/`.
 3. Run `fuza your-file.xlsx --report gaps.html` before each review.
 
-The exit code is 0 when there are no errors, 1 when there are errors and 2 when the file cannot be read, so the check can run in CI. Add `--strict` to fail on warnings too.
+The exit code is 0 when there are no errors, 1 when there are errors and 2 when the file cannot be read, so the check can run in CI. Add `--strict` to fail on warnings too, or `--json findings.json` to pass the result to another tool.
 
 Everything runs on your computer. The checker sends nothing over the network.
 
@@ -55,8 +56,15 @@ Everything runs on your computer. The checker sends nothing over the network.
 - It checks links and completeness. It does not judge technical content.
 - It does not certify compliance or replace a confirmation review, audit or assessment.
 - The checker itself is not a qualified tool. Evaluate tool confidence before you rely on it as evidence.
-- The TARA ratings on the Scales sheet are defaults. If you change them, change `src/fuza/scales.py` too.
-- The kit contains no text from the standards. Clause references point to ISO 26262:2018 and ISO/SAE 21434:2021. Check them against your own licensed copy.
+- The TARA ratings on the Scales sheet are defaults. You can change the numbers there. The workbook and the checker both use them.
+- The kit contains no text from the standards. Clause references point to ISO 26262:2018 and ISO/SAE 21434:2021. Check them against your own licensed copy. [docs/REFERENCES.md](docs/REFERENCES.md) says which ones were compared with public sources.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): parts, data flow and design decisions
+- [Rules](docs/RULES.md): every check and its severity
+- [References](docs/REFERENCES.md): standards, regulations and public sources
+- [Plan](docs/PLAN.md): approach, status and next steps
 
 ## Development
 

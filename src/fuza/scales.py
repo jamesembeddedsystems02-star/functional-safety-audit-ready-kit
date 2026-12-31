@@ -1,4 +1,5 @@
-"""Rating scales, shared by the workbook builder and the checker."""
+"""Rating scales: ASIL rules, and the default TARA tables written to the Scales sheet."""
+from dataclasses import dataclass, field
 
 ASIL_RANK = {"QM": 0, "A": 1, "B": 2, "C": 3, "D": 4}
 
@@ -37,18 +38,56 @@ def asil(s, e, c):
     return ["QM", "A", "B", "C", "D"][max(0, s + e + c - 6)]
 
 
-def feasibility(factors):
-    """Attack feasibility from {factor: label}, or None if not fully rated."""
+@dataclass(frozen=True)
+class Ratings:
+    """TARA rating tables. The checker reads them from the workbook's Scales sheet."""
+
+    impact: dict = field(default_factory=lambda: IMPACT)
+    attack: dict = field(default_factory=lambda: ATTACK)
+    levels: list = field(default_factory=lambda: FEASIBILITY)
+    matrix: dict = field(default_factory=lambda: RISK)
+
+    def feasibility(self, factors):
+        """Attack feasibility from {factor: label}, or None if not fully rated."""
+        try:
+            total = sum(points[factors[name]] for name, points in self.attack.items())
+        except KeyError:
+            return None
+        return [rating for low, rating in self.levels if total >= low][-1]
+
+    def risk(self, impacts, factors):
+        """Risk value from the impact ratings and the attack factors, or None."""
+        rating = self.feasibility(factors)
+        if rating is None or not impacts or any(i not in self.impact for i in impacts):
+            return None
+        return self.matrix[max(impacts, key=self.impact.get)][rating]
+
+
+def from_rows(rows):
+    """Ratings from the rows of a Scales sheet. Raises ValueError if a table is damaged."""
+    blocks, block = {}, None
+    for row in rows:
+        cells = [c for c in row if c is not None]
+        if not cells:
+            block = None
+        elif block is None:
+            block = blocks.setdefault("Risk" if row[0] == "Impact" and len(cells) > 2 else row[0], [])
+            block.append(cells)
+        else:
+            block.append(cells)
     try:
-        total = sum(ATTACK[name][factors[name]] for name in ATTACK)
-    except KeyError:
-        return None
-    return [rating for low, rating in FEASIBILITY if total >= low][-1]
+        impact = {k: int(v) for k, v in blocks["Impact"][1:]}
+        attack = {name: {k: int(v) for k, v in blocks[name][1:]} for name in ATTACK}
+        levels = [(int(low), rating) for low, rating in blocks["Total points from"][1:]]
+        head, *body = blocks["Risk"]
+        matrix = {name: dict(zip(head[1:], map(int, values), strict=True)) for name, *values in body}
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"a rating table is missing or damaged ({exc})") from exc
+    if not levels or levels != sorted(levels) or levels[0][0] != 0:
+        raise ValueError("feasibility levels must start at 0 and go up")
+    if set(matrix) != set(impact) or any(set(r) != {name for _, name in levels} for r in matrix.values()):
+        raise ValueError("the risk table does not match the impact and feasibility names")
+    return Ratings(impact, attack, levels, matrix)
 
 
-def risk(impacts, factors):
-    """Risk value 1 to 5 from the four impact ratings and the attack factors."""
-    rating = feasibility(factors)
-    if rating is None or not impacts or any(i not in IMPACT for i in impacts):
-        return None
-    return RISK[max(impacts, key=IMPACT.get)][rating]
+DEFAULT = Ratings()

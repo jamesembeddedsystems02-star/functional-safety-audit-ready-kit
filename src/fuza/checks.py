@@ -27,7 +27,7 @@ class Finding:
 
 
 def read(path):
-    """Return {sheet: [row dict]}. Example rows (ID starting EX-) are skipped."""
+    """Return {sheet: [row dict]} plus the TARA ratings under "Scales". Example rows (ID starting EX-) are skipped."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -54,6 +54,12 @@ def read(path):
                 typed = columns
             if any(row[c] for c in typed) and not row[columns[0]].upper().startswith("EX-"):
                 data[sheet].append(row | {"_row": number})
+    data["Scales"] = scales.DEFAULT
+    if "Scales" in book.sheetnames:
+        try:
+            data["Scales"] = scales.from_rows(list(book["Scales"].iter_rows(min_row=4, values_only=True)))
+        except ValueError as exc:
+            raise KitError(f"sheet 'Scales': {exc}") from exc
     return data
 
 
@@ -116,9 +122,10 @@ def check(data):
                     add("warning", "goal-incomplete", "HARA", row, item, f"{column} is empty")
 
     # TARA
+    ratings = data.get("Scales", scales.DEFAULT)
     for row in data["TARA"]:
         item = row["Threat ID"]
-        value = scales.risk([row[c] for c in IMPACT_COLUMNS], {f: row[f] for f in scales.ATTACK})
+        value = ratings.risk([row[c] for c in IMPACT_COLUMNS], {f: row[f] for f in ratings.attack})
         if value is None:
             add("error", "threat-not-rated", "TARA", row, item, "impact or attack ratings are incomplete")
         treatment = row["Treatment"]
