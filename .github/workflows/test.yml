@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install ".[test]"
-      - run: pytest
+      - run: pytest --cov=fuza --cov-branch --cov-fail-under=95

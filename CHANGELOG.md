@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0
+
+Checks that could have given a false clean result are closed:
+
+- A sheet without entries is now reported
+- A checklist answer such as "yes" or "Done" is now an error, not ignored
+- A formula without a stored result stops the check, so rows cannot be skipped
+- One ID used for a goal and a requirement is an error
+- Two different texts for one goal ID give a warning
+- IDs typed as numbers link correctly
+
+Also:
+
+- The report shows the FUZA version and the SHA-256 of the workbook
+- The report cannot overwrite the workbook
+- Large and densely linked projects finish quickly
+- `--version`
+- Fault test for every rule, coverage limit in CI, validation report, security and contribution notes
+
 ## 0.2.1
 
 - Checklist question 10 and a safety plan entry on the applicable edition of each standard

@@ -25,7 +25,7 @@ def rows(**sheets):
 
 
 def rules(data):
-    return {(f.rule, f.item) for f in check(data)}
+    return {(f.rule, f.item) for f in check(data) if f.rule != "empty-sheet"}
 
 
 HAZARD = {"Hazard ID": "H1", "S": "S3", "E": "E3", "C": "C3", "Rating rationale": "x", "Safety goal ID": "SG1",
@@ -51,13 +51,13 @@ def test_asil_rejects_bad_classes(bad):
 
 
 def test_complete_chain_has_no_findings():
-    assert check(rows(HARA=[HAZARD], Requirements=[req("R1", "SG1", "C")], Tests=[passed("T1", "R1", "SG1")])) == []
+    assert rules(rows(HARA=[HAZARD], Requirements=[req("R1", "SG1", "C")], Tests=[passed("T1", "R1", "SG1")])) == set()
 
 
 def test_valid_decomposition_is_accepted():
     parts = {"Decomposed from": "C", "Independence evidence": "DFA"}
     data = rows(HARA=[HAZARD], Requirements=[req("R1", "SG1", "B", **parts), req("R2", "SG1", "A", **parts)], Tests=[passed("T1", "R1", "R2", "SG1")])
-    assert check(data) == []
+    assert rules(data) == set()
 
 
 def test_decomposition_must_add_up():
@@ -146,3 +146,40 @@ def test_every_rule_is_documented():
     page = (root / "docs/RULES.md").read_text(encoding="utf-8")
     used = set(re.findall(r'add\("(?:error|warning)", "([a-z-]+)"', code))
     assert used and used == set(re.findall(r"^\| `([a-z-]+)`", page, re.M))
+
+
+def test_formula_without_result_is_not_skipped(kit, tmp_path):
+    """openpyxl stores no results, so a formula in an input cell must stop the check."""
+    book = load_workbook(kit / "example-door-ecu.xlsx")
+    book["Requirements"]["A4"] = '="FSR-"&"01"'
+    book.save(tmp_path / "x.xlsx")
+    with pytest.raises(KitError, match="formula without a stored result"):
+        read(tmp_path / "x.xlsx")
+
+
+def test_number_ids_link(kit, tmp_path):
+    book = load_workbook(kit / "fuza-kit.xlsx")
+    book["Requirements"].append([12.0, "FSR", "x"])
+    book.save(tmp_path / "x.xlsx")
+    assert read(tmp_path / "x.xlsx")["Requirements"][0]["Req ID"] == "12"
+
+
+def test_output_never_overwrites_the_workbook(kit):
+    path = str(kit / "example-door-ecu.xlsx")
+    before = Path(path).read_bytes()
+    with pytest.raises(SystemExit) as stop:
+        main([path, "--report", path])
+    assert stop.value.code == 2 and Path(path).read_bytes() == before
+
+
+@pytest.mark.parametrize("content", [b"", b"not a workbook", b"PK\x03\x04broken"])
+def test_unreadable_files_return_2(tmp_path, content):
+    (tmp_path / "x.xlsx").write_bytes(content)
+    assert main([str(tmp_path / "x.xlsx")]) == 2
+
+
+def test_truncated_workbooks_never_look_clean(kit, tmp_path):
+    whole = (kit / "example-door-ecu.xlsx").read_bytes()
+    for part in range(1, 10):
+        (tmp_path / "x.xlsx").write_bytes(whole[:len(whole) * part // 10])
+        assert main([str(tmp_path / "x.xlsx")]) == 2

@@ -5,11 +5,13 @@ An error is missing or contradictory evidence. A warning is open work. A test in
 | Rule | Severity | Sheet | Meaning |
 |---|---|---|---|
 | `missing-id` | error | Any row | The ID cell is empty |
-| `duplicate-id` | error | Any row | The ID is used twice in one sheet |
+| `duplicate-id` | error | Any row | The ID is used twice, or for a goal and a requirement |
+| `empty-sheet` | warning | HARA, Requirements, Tests, TARA | The sheet has no entries, so nothing was checked |
 | `hazard-not-rated` | error | HARA | S, E or C is missing or invalid |
 | `rating-without-rationale` | error | HARA | S, E and C have no written reason |
 | `hazard-without-goal` | error | HARA | An ASIL A to D hazard has no safety goal |
 | `goal-incomplete` | warning | HARA | Goal text, safe state or FTTI is empty |
+| `goal-text-differs` | warning | HARA | One goal ID has two different texts |
 | `threat-not-rated` | error | TARA | Impact or attack ratings are incomplete |
 | `risk-without-treatment` | error | TARA | Risk above 1, or not rated, has no treatment |
 | `unknown-treatment` | error | TARA | Treatment is not Avoid, Reduce, Share or Retain |
@@ -35,6 +37,7 @@ An error is missing or contradictory evidence. A warning is open work. A test in
 | `dia-responsibility` | error | DIA | Not exactly one party is Responsible |
 | `dia-no-person` | warning | DIA | No named person |
 | `answer-without-evidence` | error | Checklist | Yes or N/A without evidence or justification |
+| `unknown-answer` | error | Checklist | The answer is not Yes, Partial, No or N/A |
 | `question-open` | warning | Checklist | No answer |
 | `question-not-met` | warning | Checklist | Answered No or Partial |
 

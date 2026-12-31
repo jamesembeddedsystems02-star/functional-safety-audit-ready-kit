@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fuza"
-version = "0.2.1"
+dynamic = ["version"]
 description = "Traceability and completeness checks for ISO 26262 and ISO/SAE 21434 project workbooks"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -14,10 +14,13 @@ dependencies = ["openpyxl>=3.1"]
 
 [project.optional-dependencies]
 build = ["python-docx>=1.1"]
-test = ["pytest>=8", "python-docx>=1.1"]
+test = ["pytest>=8", "pytest-cov>=5", "python-docx>=1.1"]
 
 [project.scripts]
 fuza = "fuza.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "fuza.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

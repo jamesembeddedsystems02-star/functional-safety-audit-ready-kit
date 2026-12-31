@@ -55,7 +55,8 @@ Everything runs on your computer. The checker sends nothing over the network.
 
 - It checks links and completeness. It does not judge technical content.
 - It does not certify compliance or replace a confirmation review, audit or assessment.
-- The checker itself is not a qualified tool. Evaluate tool confidence before you rely on it as evidence.
+- The checker is tested, but it is not a qualified tool. Use [docs/VALIDATION.md](docs/VALIDATION.md) and the tool confidence template for your own evaluation before you rely on it as evidence.
+- The kit has not been used on a real customer project yet.
 - The TARA ratings on the Scales sheet are defaults. You can change the numbers there. The workbook and the checker both use them.
 - The kit follows the published editions, ISO 26262:2018 and ISO/SAE 21434:2021. New editions of both are in preparation. See [Editions](docs/REFERENCES.md#editions-and-what-is-coming).
 - The kit contains no text from the standards. Check the clause references against your own licensed copy. [docs/REFERENCES.md](docs/REFERENCES.md) says which ones were compared with public sources.
@@ -64,6 +65,7 @@ Everything runs on your computer. The checker sends nothing over the network.
 
 - [Architecture](docs/ARCHITECTURE.md): parts, data flow and design decisions
 - [Rules](docs/RULES.md): every check and its severity
+- [Validation](docs/VALIDATION.md): how the checker is tested, and its known limits
 - [References](docs/REFERENCES.md): standards, regulations and public sources
 - [Plan](docs/PLAN.md): approach, status and next steps
 
@@ -77,7 +79,7 @@ python -m fuza.build kit    # rebuild the workbook and templates
 
 Excel calculates the grey cells when it opens a rebuilt workbook.
 
-Found a missing check or a wrong reference? Please open an issue.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to report a wrong reference or add a check, and [SECURITY.md](SECURITY.md) for security problems.
 
 ## Licence
 

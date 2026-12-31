@@ -12,6 +12,9 @@ from . import scales
 from .schema import IMPACT_COLUMNS, SHEETS
 
 
+TRACE_LIMIT = 5000
+
+
 class KitError(Exception):
     """The file cannot be checked."""
 
@@ -32,6 +35,7 @@ def read(path):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             book = load_workbook(path, data_only=True)
+            formulas = load_workbook(path)
     except (OSError, zipfile.BadZipFile, InvalidFileException, KeyError) as exc:
         raise KitError(f"cannot open {path}: {exc}") from exc
     data = {}
@@ -52,6 +56,12 @@ def read(path):
             typed = [c for c in columns if c not in ("ASIL", "Impact", "Feasibility", "Risk")]
             if sheet == "Requirements":
                 typed = columns
+            for column in typed:
+                position = header.index(column)
+                source = formulas[sheet].cell(number, position + 1).value
+                if values[position] is None and isinstance(source, str) and source.startswith("="):
+                    raise KitError(f"sheet '{sheet}', row {number}: '{column}' is a formula without a stored result. "
+                                   "Open and save the file in Excel, then try again")
             if any(row[c] for c in typed) and not row[columns[0]].upper().startswith("EX-"):
                 data[sheet].append(row | {"_row": number})
     data["Scales"] = scales.DEFAULT
@@ -64,6 +74,8 @@ def read(path):
 
 
 def _text(value):
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)  # Excel stores a typed 12 as 12.0
     return "" if value is None else str(value).strip()
 
 
@@ -106,7 +118,16 @@ def check(data):
                 add("error", "duplicate-id", sheet, row, row[key], "ID is already used in this sheet")
             seen.add(row[key])
 
+    for sheet in ("HARA", "Requirements", "Tests", "TARA"):
+        if not data[sheet]:
+            add("warning", "empty-sheet", sheet, {"_row": 1}, sheet, "sheet has no entries, so nothing was checked here")
+
     # HARA
+    texts = {}
+    for row in data["HARA"]:
+        for goal in ids(row["Safety goal ID"]):
+            if row["Safety goal"] and texts.setdefault(goal, row["Safety goal"]) != row["Safety goal"]:
+                add("warning", "goal-text-differs", "HARA", row, goal, "the same goal ID has a different text in another row")
     for row in data["HARA"]:
         level, item = scales.asil(row["S"], row["E"], row["C"]), row["Hazard ID"]
         if level is None:
@@ -148,6 +169,10 @@ def check(data):
     for row in data["Requirements"]:
         for parent in ids(row["Parent IDs"]):
             children[parent].append(row)
+
+    for name, row in requirements.items():
+        if name in safety or name in cyber:
+            add("error", "duplicate-id", "Requirements", row, name, "ID is already used for a goal")
 
     def level_of(name):
         if name in safety:
@@ -237,7 +262,9 @@ def check(data):
     # Checklist
     for row in data["Checklist"]:
         item, answer = row["No."], row["Answer"]
-        if not answer:
+        if answer and answer not in ("Yes", "Partial", "No", "N/A"):
+            add("error", "unknown-answer", "Checklist", row, item, f"'{answer}' is not Yes, Partial, No or N/A")
+        elif not answer:
             add("warning", "question-open", "Checklist", row, item, "question is not answered")
         elif answer in ("Yes", "N/A") and not row["Evidence or justification"]:
             add("error", "answer-without-evidence", "Checklist", row, item, f"answered {answer} with no evidence or justification")
@@ -249,18 +276,34 @@ def check(data):
 
 
 def _cycles(requirements):
-    """IDs of requirements that lie on a loop of two or more links."""
-    found = []
-    for start in requirements:
-        stack, seen = [p for p in ids(requirements[start]["Parent IDs"]) if p != start], set()
-        while stack:
-            node = stack.pop()
-            if node == start:
-                found.append(start)
-                break
-            if node in requirements and node not in seen:
-                seen.add(node)
-                stack += ids(requirements[node]["Parent IDs"])
+    """IDs of requirements that lie on a loop of two or more links (Tarjan)."""
+    links = {n: [p for p in ids(r["Parent IDs"]) if p != n and p in requirements] for n, r in requirements.items()}
+    order, low, active, found = {}, {}, [], []
+    for start in links:
+        if start in order:
+            continue
+        order[start] = low[start] = len(order)
+        active.append(start)
+        work = [(start, iter(links[start]))]
+        while work:
+            node, rest = work[-1]
+            for parent in rest:
+                if parent not in order:
+                    order[parent] = low[parent] = len(order)
+                    active.append(parent)
+                    work.append((parent, iter(links[parent])))
+                    break
+                if parent in active:
+                    low[node] = min(low[node], order[parent])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[node])
+                if low[node] == order[node]:
+                    cut = active.index(node)
+                    if len(active) - cut > 1:
+                        found += active[cut:]
+                    del active[cut:]
     return found
 
 
@@ -273,17 +316,15 @@ def trace(data):
     for row in data["Tests"]:
         for target in ids(row["Verifies IDs"]):
             tests[target].append(f"{row['Test ID']} ({row['Result'] or 'open'})")
-    rows = []
-
-    def walk(goal, level, node, path):
-        rows.append((goal, level, " > ".join(path), ", ".join(tests[node])))
-        for child in children[node]:
-            if child not in path:
-                walk(goal, level, child, path + [child])
-
     roots = [(g, v["asil"] or "?") for g, v in goals(data).items()] + [(g, "CS") for g in cyber_goals(data)]
+    rows = []
     for goal, level in roots:
-        rows.append((goal, level, "", ", ".join(tests[goal])))
-        for child in children[goal]:
-            walk(goal, level, child, [child])
+        stack = [(goal, [])]
+        while stack:
+            node, path = stack.pop()
+            if len(rows) == TRACE_LIMIT:
+                rows.append(("...", "", f"List stopped after {TRACE_LIMIT} paths. The gap list is complete.", ""))
+                return rows
+            rows.append((goal, level, " > ".join(path), ", ".join(tests[node])))
+            stack += [(child, path + [child]) for child in reversed(children[node]) if child not in path]
     return rows
