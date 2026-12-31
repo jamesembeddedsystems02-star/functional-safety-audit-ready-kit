@@ -6,9 +6,10 @@ import pytest
 from openpyxl import load_workbook
 
 from fuza import scales
-from fuza.build import build
+from fuza.build import build, build_ecus
 from fuza.checks import KitError, check, read
 from fuza.cli import main
+from fuza.ecu_examples import ECUS
 from fuza.schema import SHEETS
 
 
@@ -183,3 +184,29 @@ def test_truncated_workbooks_never_look_clean(kit, tmp_path):
     for part in range(1, 10):
         (tmp_path / "x.xlsx").write_bytes(whole[:len(whole) * part // 10])
         assert main([str(tmp_path / "x.xlsx")]) == 2
+
+
+@pytest.mark.parametrize("name", ECUS)
+def test_ecu_examples_have_open_work_but_no_errors(name, tmp_path):
+    build_ecus(tmp_path)
+    data = read(tmp_path / name / f"{name}-workbook.xlsx")
+    findings = check(data)
+    assert [f for f in findings if f.severity == "error"] == []
+    assert {f.rule for f in findings} == {"test-open", "question-open"}
+
+
+@pytest.mark.parametrize("name", ECUS)
+def test_ecu_concept_matches_its_hara(name):
+    """The ASIL and FTTI in the Word concept must equal the calculated values."""
+    rows = {r[10]: (scales.asil(*r[5:8]), r[13]) for r in ECUS[name]["HARA"]}
+    table = ECUS[name]["documents"]["functional-safety-concept.docx"][2][0][2][0][1]
+    assert {r[0]: (r[2], r[4]) for r in table} == rows
+
+
+def test_every_ecu_folder_is_complete():
+    root = Path(__file__).parents[1] / "ecu-functional-safety"
+    for name in ECUS:
+        files = {p.name for p in (root / name).iterdir()}
+        assert {"README.md", f"{name}-workbook.xlsx", f"{name}-gap-report.html",
+                f"{name}-item-definition.docx", f"{name}-functional-safety-concept.docx"} <= files
+        assert f"({name}/README.md)" in (root / "README.md").read_text(encoding="utf-8")

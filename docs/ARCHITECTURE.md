@@ -29,7 +29,7 @@ flowchart LR
 | `report.py` | HTML report |
 | `cli.py` | Command line and exit codes |
 | `build.py` | Writes the workbook and Word files |
-| `content.py`, `documents.py`, `example_documents.py` | Text of the checklist, templates and examples |
+| `content.py`, `documents.py`, `example_documents.py`, `ecu_examples.py` | Text of the checklist, templates and examples |
 
 ## Traceability model
 

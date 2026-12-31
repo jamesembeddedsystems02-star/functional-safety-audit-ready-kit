@@ -1,13 +1,14 @@
-# FUZA
+# FUZA: ISO 26262 and ISO/SAE 21434 audit-ready kit
 
-An open source starter kit for ISO 26262 (functional safety) and ISO/SAE 21434 (cybersecurity) projects, made for small automotive suppliers.
+Free, open source templates and a Python checker for automotive **functional safety (ISO 26262)** and **cybersecurity (ISO/SAE 21434)**. It covers HARA, ASIL, TARA, safety goals, requirements traceability, DIA, safety plan and safety case, with worked examples for a **BMS**, an **ADAS** ECU and a door ECU. It is made for small automotive suppliers who prepare for an audit or assessment.
 
-It has four parts:
+It has five parts:
 
 - **A project workbook** (Excel) for HARA, requirements, tests, TARA, the development interface agreement (DIA) and a 43-question audit checklist
 - **Six Word templates**: safety plan, safety case, cybersecurity plan, cybersecurity case, dependent failure analysis and tool confidence
 - **A worked example**: a fictional door ECU with a completed workbook, safety plan, safety case and dependent failure analysis
 - **A checker** (Python) that reads the workbook and lists the gaps an assessor would find
+- **[Guidelines by ECU](ecu-functional-safety/README.md)**: typical hazards, design rules, test ideas and concept documents for BMS and ADAS
 
 ## Try it
 
@@ -74,7 +75,7 @@ Everything runs on your computer. The checker sends nothing over the network.
 ```
 pip install -e ".[test]"
 pytest
-python -m fuza.build kit    # rebuild the workbook and templates
+python -m fuza.build    # rebuild the workbooks and Word files
 ```
 
 Excel calculates the grey cells when it opens a rebuilt workbook.

@@ -1,4 +1,4 @@
-"""Build the customer deliverables: python -m fuza.build [output folder]"""
+"""Build the customer deliverables: python -m fuza.build [repository folder]"""
 import sys
 from pathlib import Path
 
@@ -16,6 +16,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from . import scales
 from .content import CHECKLIST, DIA, EXAMPLE, HINTS
 from .documents import DOCUMENTS
+from .ecu_examples import ECUS
 from .example_documents import DOCUMENTS as EXAMPLE_DOCUMENTS, META
 from .schema import SHEETS
 
@@ -159,24 +160,24 @@ def data_sheet(book, sheet, rows, places):
     return last
 
 
-def workbook(path, example):
+def workbook(path, example=None, subtitle="ISO 26262 and ISO/SAE 21434 project workbook"):
+    """Write the blank workbook, or an example if its rows are given."""
     book = Workbook()
     guide = book.active
     guide.title = "Guide"
     places = scales_sheet(book)
     questions = [[i, a, q, e, ref, "", "", ""] for i, (a, q, e, ref) in enumerate(CHECKLIST, 1)]
-    if example:
+    if example is EXAMPLE:
         questions[0][5:7] = ["Yes", "SP-001 rev C"]
         questions[1][5:7] = ["Yes", ""]
         questions[7][5:7] = ["Partial", "DIA waiting for customer signature"]
-    rows = {s: (EXAMPLE[s] if example else [HINTS[s]]) for s in ("HARA", "Requirements", "Tests", "TARA")}
-    rows["DIA"] = EXAMPLE["DIA"] if example else [[n, ref] + [""] * 6 for n, ref in DIA]
+    rows = {s: (example[s] if example else [HINTS[s]]) for s in ("HARA", "Requirements", "Tests", "TARA")}
+    rows["DIA"] = example["DIA"] if example else [[n, ref] + [""] * 6 for n, ref in DIA]
     rows["Checklist"] = questions
     last = {s: data_sheet(book, s, rows[s], places) for s in SHEETS}
     book.move_sheet("Scales", offset=len(SHEETS))
 
-    title(guide, "FUZA audit-ready kit", "Example project: door ECU (fictional, with deliberate gaps)" if example
-          else "ISO 26262 and ISO/SAE 21434 project workbook")
+    title(guide, "FUZA audit-ready kit", subtitle)
     steps = ["1. Fill in white cells. Grey cells are calculated.",
              "2. Start with HARA and TARA, then add requirements and tests.",
              "3. Use IDs without spaces, and use the same ID everywhere.",
@@ -213,7 +214,8 @@ def shade(cell, colour):
     cell._tc.get_or_add_tcPr().append(tag)
 
 
-def document(path, name, sections, record=None):
+def document(path, name, sections, record=None, meta=META,
+             notice="Example only. All names, numbers and results are invented. The open gaps are deliberate."):
     """Write a Word file: a blank template, or a completed example if record is given."""
     doc = Document()
     page = doc.sections[0]
@@ -249,13 +251,17 @@ def document(path, name, sections, record=None):
         t.rows[0]._tr.get_or_add_trPr().append(repeat)
         for r in t.rows:
             r._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        if len(rows) < 8:  # keep a short table on one page
+            for r in t.rows[:-1]:
+                for cell in r.cells:
+                    cell.paragraphs[0].paragraph_format.keep_with_next = True
         doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
     doc.add_paragraph(name, style="Title")
-    doc.add_paragraph(META if record else "[Project name], [item or element], [customer]")
+    doc.add_paragraph(meta if record else "[Project name], [item or element], [customer]")
     table(["Document ID", "Version", "Author", "Reviewed by", "Approved by"], [record or ["[ID]", "0.1 draft", "[name]", "[name, date]", "[name, date]"]])
     note = doc.add_paragraph()
-    note.add_run("Example only. All names, numbers and results are invented. The open gaps are deliberate." if record else "Replace text in [square brackets]. Delete the guidance in italics before release.").italic = True
+    note.add_run(notice if record else "Replace text in [square brackets]. Delete the guidance in italics before release.").italic = True
     for number, (heading, guidance, body) in enumerate(sections, 1):
         doc.add_heading(f"{number}. {heading}", 1)
         if guidance:
@@ -274,13 +280,26 @@ def document(path, name, sections, record=None):
 
 def build(folder):
     folder.mkdir(parents=True, exist_ok=True)
-    workbook(folder / "fuza-kit.xlsx", example=False)
-    workbook(folder / "example-door-ecu.xlsx", example=True)
+    workbook(folder / "fuza-kit.xlsx")
+    workbook(folder / "example-door-ecu.xlsx", EXAMPLE, "Example project: door ECU (fictional, with deliberate gaps)")
     for filename, (name, sections) in DOCUMENTS.items():
         document(folder / filename, name, sections)
     for filename, (name, record, sections) in EXAMPLE_DOCUMENTS.items():
         document(folder / filename, name, sections, record)
 
 
+def build_ecus(folder):
+    """Write one folder per ECU. The README files in them are written by hand and are kept."""
+    for name, ecu in ECUS.items():
+        target = folder / name
+        target.mkdir(parents=True, exist_ok=True)
+        workbook(target / f"{name}-workbook.xlsx", ecu, ecu["title"])
+        for filename, (heading, record, sections) in ecu["documents"].items():
+            document(target / f"{name}-{filename}", heading, sections, record, ecu["meta"],
+                     "Example only. All names, limits, times and ratings are invented. Do not copy them into a product.")
+
+
 if __name__ == "__main__":
-    build(Path(sys.argv[1] if len(sys.argv) > 1 else "kit"))
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    build(root / "kit")
+    build_ecus(root / "ecu-functional-safety")

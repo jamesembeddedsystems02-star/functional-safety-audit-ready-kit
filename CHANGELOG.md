@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- New folder `ecu-functional-safety` with guidelines and concept-phase examples for a battery management system and an ADAS front ECU: item definition, functional safety concept, workbook and gap report
+- Clearer README introduction
+
 ## 0.3.0
 
 Checks that could have given a false clean result are closed:
