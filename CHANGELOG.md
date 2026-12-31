@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Checklist question 10 and a safety plan entry on the applicable edition of each standard
+- Status of the coming editions of ISO 26262 and ISO/SAE 21434
+- More clause references and rating values compared with public sources, see docs/REFERENCES.md
+- Repository link follows the new name
+
 ## 0.2.0
 
 - The checker reads the TARA rating tables from the workbook, so changed ratings give the same result in Excel and in the report

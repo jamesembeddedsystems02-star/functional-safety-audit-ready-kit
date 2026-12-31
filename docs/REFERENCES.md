@@ -15,7 +15,22 @@ The kit does not copy text from the standards. Buy the current editions before y
 | [ISO 26262-9:2018](https://standards.iteh.ai/catalog/standards/iso/2ac3ad99-7439-4817-a402-74543eb2965b/iso-26262-9-2018), ASIL-oriented analyses | Decomposition, dependent failures |
 | [ISO/SAE 21434:2021](https://standards.iteh.ai/catalog/standards/iso/d11cbd42-b16a-49b0-8cd4-df3296059a5e/iso-sae-21434-2021), cybersecurity | TARA, cybersecurity plan and case |
 
-ISO lists the 2018 edition of ISO 26262 as due for revision. Check for a new edition.
+## Editions and what is coming
+
+Checked on 31 December 2026. The kit follows the published editions. Do not use a draft for a product unless your customer agrees in writing.
+
+| Standard | Published edition | Next |
+|---|---|---|
+| ISO 26262 | Second edition, December 2018 | Third edition is a draft (DIS). ISO marks the 2018 parts "to be revised" and [expects the drafts to replace them](https://www.iso.org/standard/68390.html). The draft ballot is [reported](https://www.vwaycorp.com/en/resource-center/iso-26262-3rd-edition-dis-stpa-safety-analysis-visualpro) to run from 14 October 2026 to 6 January 2027, and text and clause numbers can still change. |
+| ISO/SAE 21434 | First edition, August 2021 | [Second edition is registered as a project](https://www.iso.org/standard/95437.html), stage 20.00. No draft for ballot yet. |
+| ISO/SAE TR 8477, cybersecurity verification and validation | [Reported as published](https://genorma.com/en/standards/iso-sae-tr-8477-2026) on 6 November 2026 | Guidance for the cybersecurity test questions in the checklist |
+| ISO/SAE PAS 8475, assurance levels and targeted attack feasibility | Not published | [Draft in the approval phase](https://www.iso.org/standard/83187.html) |
+
+### If your project will meet the third edition
+
+1. Agree the edition in the contract or DIA (checklist question 10).
+2. Keep the clause references in one place, the Reference column of the workbook, so they can be changed later.
+3. Do an impact analysis when the new edition is published. Do not renumber from a draft.
 
 ## Regulations
 
@@ -38,15 +53,18 @@ Public tables of contents and papers were used on 31 December 2026. They show cl
 | Item | Compared |
 |---|---|
 | ISO 26262-2 clauses 5 and 6 | Yes, [contents](https://www.din.de/de/mitwirken/normenausschuesse/naautomobil/veroeffentlichungen/wdc-beuth:din21:300423923/toc-3032787/download) |
-| ISO 26262-3 clauses 5 and 6 | Yes, [contents](https://standards.iteh.ai/catalog/standards/iso/311ece00-9696-4eb1-bd1a-aec2b4219d47/iso-26262-3-2018) |
+| ISO 26262-3 clauses 5 to 7 | Yes, [contents](https://standards.iteh.ai/catalog/standards/iso/311ece00-9696-4eb1-bd1a-aec2b4219d47/iso-26262-3-2018) |
 | ISO 26262-5 clauses 8 and 9 | Yes, [contents](https://www.din.de/de/mitwirken/normenausschuesse/naautomobil/veroeffentlichungen/wdc-beuth:din21:300423956/toc-3032790/download) |
 | ISO 26262-6 clauses 5 to 11 | Yes, [contents](https://standards.iteh.ai/catalog/standards/iso/f041e63d-1a8b-4c7e-8538-60b3df3b7bce/iso-26262-6-2018) and ISO abstract |
 | ISO 26262-8 clauses 5 to 12 | Yes, [contents](https://www.din.de/de/mitwirken/normenausschuesse/naautomobil/veroeffentlichungen/wdc-beuth:din21:300423989/toc-3032793/download) |
 | ISO 26262-9 clauses 5 to 7 | Yes, contents linked above |
-| ISO/SAE 21434 clauses 5 to 11, 13 and 15 | Yes, public previews and [overview](https://www.lhpes.com/blog/what-are-the-automotive-cybersecurity-processes) |
+| ISO/SAE 21434 clauses 5 to 13 and 15 | Yes, public previews, [overview](https://www.lhpes.com/blog/what-are-the-automotive-cybersecurity-processes) and [Eclipse S-CORE](https://eclipse-score.github.io/score/pr-867/process/standards/isosae21434/isosae21434.html) |
 | Attack potential points and feasibility limits | Yes, paper linked above |
-| Risk table | Partly: three of 16 cells |
-| ISO 26262-3 clause 7, ISO 26262-4 and ISO 26262-7 clauses, ISO/SAE 21434 clause 12 | No |
-| ASIL table, decomposition rule and tool confidence levels | No |
+| Risk table | Yes, all 16 values, [paper](https://arxiv.org/pdf/2610.40944) |
+| ISO 26262-4 clauses 6 to 8 | Yes, [contents](https://www.din.de/de/mitwirken/normenausschuesse/naautomobil/veroeffentlichungen/wdc-beuth:din21:300423945/toc-3032789/download) |
+| ISO 26262-7 clause 5 | Yes, [contents](https://www.din.de/de/mitwirken/normenausschuesse/naautomobil/veroeffentlichungen/wdc-beuth:din21:300423978/toc-3032792/download) |
+| Decomposition pairs and the 0 to 4 count | Yes, [thesis](https://arxiv.org/pdf/2001.02496) and [paper](https://hull-repository.worktribe.com/OutputFile/411143) |
+| Tool confidence levels | Yes, [Synopsys white paper](https://www.synopsys.com/content/dam/synopsys/solutions/documents/automotive-tool-confidence-iso-26262-wp.pdf) |
+| ASIL table | Rule yes, [paper](https://arxiv.org/pdf/1804.04349): it uses the sum S + E + C when none is zero. Single results compared with public examples, not the whole table |
 
 "Yes" means that the clause number matches its topic. It does not mean that a checklist question covers everything the clause requires.

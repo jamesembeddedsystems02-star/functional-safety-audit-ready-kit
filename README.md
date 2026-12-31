@@ -4,7 +4,7 @@ An open source starter kit for ISO 26262 (functional safety) and ISO/SAE 21434 (
 
 It has four parts:
 
-- **A project workbook** (Excel) for HARA, requirements, tests, TARA, the development interface agreement (DIA) and a 42-question audit checklist
+- **A project workbook** (Excel) for HARA, requirements, tests, TARA, the development interface agreement (DIA) and a 43-question audit checklist
 - **Six Word templates**: safety plan, safety case, cybersecurity plan, cybersecurity case, dependent failure analysis and tool confidence
 - **A worked example**: a fictional door ECU with a completed workbook, safety plan, safety case and dependent failure analysis
 - **A checker** (Python) that reads the workbook and lists the gaps an assessor would find
@@ -14,8 +14,8 @@ It has four parts:
 You need Python 3.10 or later.
 
 ```
-git clone https://github.com/jamesembeddedsystems02-star/functional-safetey-audit-ready-kit
-cd functional-safetey-audit-ready-kit
+git clone https://github.com/jamesembeddedsystems02-star/functional-safety-audit-ready-kit
+cd functional-safety-audit-ready-kit
 pip install .
 fuza kit/example-door-ecu.xlsx --report gaps.html
 ```
@@ -57,7 +57,8 @@ Everything runs on your computer. The checker sends nothing over the network.
 - It does not certify compliance or replace a confirmation review, audit or assessment.
 - The checker itself is not a qualified tool. Evaluate tool confidence before you rely on it as evidence.
 - The TARA ratings on the Scales sheet are defaults. You can change the numbers there. The workbook and the checker both use them.
-- The kit contains no text from the standards. Clause references point to ISO 26262:2018 and ISO/SAE 21434:2021. Check them against your own licensed copy. [docs/REFERENCES.md](docs/REFERENCES.md) says which ones were compared with public sources.
+- The kit follows the published editions, ISO 26262:2018 and ISO/SAE 21434:2021. New editions of both are in preparation. See [Editions](docs/REFERENCES.md#editions-and-what-is-coming).
+- The kit contains no text from the standards. Check the clause references against your own licensed copy. [docs/REFERENCES.md](docs/REFERENCES.md) says which ones were compared with public sources.
 
 ## Documentation
 

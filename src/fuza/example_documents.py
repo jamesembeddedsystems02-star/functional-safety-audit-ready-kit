@@ -7,6 +7,7 @@ DOCUMENTS = {
         ("Scope", "", [
             "This plan covers the functional safety activities of Kaveri Controls for the door ECU DE-2, front doors, from concept handover on 1 June 2026 to release for production on 15 March 2027.",
             "The highest ASIL in our scope is ASIL C, from safety goal SG-01. The customer owns the item definition, the HARA and vehicle validation.",
+            "Applicable edition: ISO 26262:2018, as agreed in DIA-001. The third edition is watched by A. Rao. A change of edition needs an impact analysis and customer agreement.",
             "Development type: modification of door ECU DE-1. The CAN message set, the motor driver and the obstacle detection change. The impact analysis is IA-002."]),
         ("Roles", "", [(["Role", "Name", "Organisation", "Responsibility"], [
             ["Project manager", "S. Khan", "Kaveri Controls", "Provides time, budget and people"], ["Safety manager", "A. Rao, 60% of time", "Kaveri Controls", "Plans and tracks safety activities"],

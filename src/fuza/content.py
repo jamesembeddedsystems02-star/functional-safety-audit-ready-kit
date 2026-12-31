@@ -10,6 +10,7 @@ CHECKLIST = [
     ("Safety management", "Are safety anomalies recorded, escalated and closed?", "Anomaly list with decisions", "ISO 26262-2, cl. 5"),
     ("Customer interface", "Is the development interface agreement signed by both parties?", "Signed DIA, current revision", "ISO 26262-8, cl. 5"),
     ("Customer interface", "For an element developed out of context, are the assumptions of use sent to the customer and confirmed?", "Assumption list with customer response", "ISO 26262-10 (guidance)"),
+    ("Customer interface", "Is the edition of each standard fixed in the contract or DIA, with a decision on how new editions are handled?", "Contract or DIA clause naming ISO 26262:2018 and ISO/SAE 21434:2021", "ISO 26262-8, cl. 5"),
     ("Concept", "Does every hazardous event have S, E and C with a written rationale?", "HARA with rationale column complete", "ISO 26262-3, cl. 6"),
     ("Concept", "Does every hazard rated ASIL A to D lead to a safety goal with a safe state?", "HARA and safety goal list", "ISO 26262-3, cl. 6"),
     ("Concept", "Has someone other than the author verified the HARA?", "Verification review record", "ISO 26262-3, cl. 6"),

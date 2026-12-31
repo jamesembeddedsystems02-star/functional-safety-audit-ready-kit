@@ -12,9 +12,10 @@
 | Version | Content | Status |
 |---|---|---|
 | 0.1 | Workbook, checklist, three templates, checker | Released |
-| 0.2 | Customer rating tables, six templates, worked example, JSON, documentation | Done |
+| 0.2 | Customer rating tables, six templates, worked example, JSON, documentation, edition status | Released |
 | 0.3 | Import of requirements and tests from CSV and ReqIF, comparison of two workbook versions | Planned |
 | 0.4 | Hardware metrics sheet, software unit and coverage evidence | Planned |
+| 0.5 | Comparison with the third edition of ISO 26262, after it is published | Waiting for ISO |
 | 1.0 | Stable workbook format | Planned |
 
 ## Exit criteria for 1.0

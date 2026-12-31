@@ -11,6 +11,7 @@ DOCUMENTS = {
         ("Scope", "State what you develop and what you do not. An assessor reads this first.", [
             "This plan covers the functional safety activities of [company] for [item or element], variant [variant], from [start milestone] to [release milestone].",
             "The highest ASIL allocated to our scope is ASIL [A, B, C or D]. The customer is responsible for [HARA, safety goals, vehicle validation].",
+            "Applicable editions: ISO 26262:[2018] and ISO/SAE 21434:[2021], as agreed in [contract or DIA]. A change of edition is handled by [impact analysis, owner].",
             "Development type: [new development / modification / reuse / safety element out of context]."]),
         ("Roles", "Name people, not departments. Show that the reviewer does not report to the project manager where the ASIL requires it.", [ROLES]),
         ("Tailoring", "List each activity you leave out or change, with the reason. An empty table means nothing is tailored.", [
