@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fuza"
+version = "0.1.0"
+description = "Traceability and completeness checks for ISO 26262 and ISO/SAE 21434 project workbooks"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "James Garapati" }]
+requires-python = ">=3.10"
+dependencies = ["openpyxl>=3.1"]
+
+[project.optional-dependencies]
+build = ["python-docx>=1.1"]
+test = ["pytest>=8", "python-docx>=1.1"]
+
+[project.scripts]
+fuza = "fuza.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
