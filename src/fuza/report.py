@@ -12,7 +12,7 @@ th{background:#eef1f2}.error{color:#a3160b;font-weight:bold}.warning{color:#7a52
 .none{color:#a3160b}@media print{body{margin:0}tr{break-inside:avoid}}"""
 
 
-def html(name, findings, trace, digest=""):
+def html(name, findings, trace, digest="not given"):
     count = Counter(f.severity for f in findings)
 
     def table(head, rows):
@@ -24,7 +24,7 @@ def html(name, findings, trace, digest=""):
             for f in findings]
     links = [(cell(g), cell(a), cell(r), cell(t) if t else '<td class="none">none</td>') for g, a, r, t in trace]
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Gap report: {escape(name)}</title><style>{CSS}</style>'
-            f"<h1>Gap report</h1><p>{escape(name)}, {date.today():%d %B %Y}, FUZA {__version__}</p><p>SHA-256 of the workbook: {digest or "not given"}</p>"
+            f"<h1>Gap report</h1><p>{escape(name)}, {date.today():%d %B %Y}, FUZA {__version__}</p><p>SHA-256 of the workbook: {escape(digest)}</p>"
             f"<p><b>{count['error']} errors, {count['warning']} warnings.</b> "
             "Errors are missing or contradictory evidence. Warnings are open work.</p>"
             "<h2>Gaps</h2>" + (table(["Severity", "Sheet", "Row", "Item", "Gap"], gaps) if gaps else "<p>No gaps found.</p>")
